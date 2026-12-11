@@ -1,7 +1,7 @@
 kcp_version: "0.26"
 project: whydah-security-token-service
 version: 2.31.31-SNAPSHOT
-updated: "2026-06-20"
+updated: "2026-12-11"
 language: en
 license: "Apache-2.0"
 indexing: private
@@ -76,6 +76,286 @@ units:
   validated: "2026-03-15"
   triggers: [config, configuration, properties, UIB endpoint, token lifetime, environment,
     setup]
+# The procedural plane (kind: skill, SPEC.md S4.3a): the 23 topic-specific STS skills
+# under .claude/skills/, declared as governed procedures per the convention used in
+# kcp-memory/knowledge.yaml. action_scope is advisory (no cryptographic weight) but
+# names the tools/paths each skill's guidance actually concerns.
+- id: sts-admin-sdk-typelib-version-coupling
+  path: .claude/skills/sts-admin-sdk-typelib-version-coupling/SKILL.md
+  kind: skill
+  intent: "Why does STS's Whydah-Admin-SDK pom.xml version indirectly control which legal names (apostrophes, diacritics) get rejected, given STS only reaches Whydah-TypeLib transitively through Admin-SDK?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [legal name rejection, code 6004, admin-sdk version, typelib, "Mu K'Paw", diacritics]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["pom.xml", "src/main/java/net/whydah/sts/user/**"]
+
+- id: sts-application-model-facade
+  path: .claude/skills/sts-application-model-facade/SKILL.md
+  kind: skill
+  intent: "How does STS cache and refresh Application metadata (name, security settings, full-token flag) via ApplicationModelFacade/ApplicationModelHelper, and why is this an in-JVM list rather than a Hazelcast map?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [application model, stale config, full-token application, session timeout, ApplicationModelFacade]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/application/**"]
+
+- id: sts-dev-mode-token-fixture-authoring
+  path: .claude/skills/sts-dev-mode-token-fixture-authoring/SKILL.md
+  kind: skill
+  intent: "How does DummyUserAuthenticator.loadFromFile resolve t_<username>.token DEV-mode fixtures, and how does that differ from DevModeHelper's single-canned-response short-circuit?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [DEV mode, t_username.token, DummyUserAuthenticator, test persona, fixture]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep, Write, Edit]
+    paths: ["t_*.token", "src/main/java/net/whydah/sts/user/authentication/DummyUserAuthenticator.java"]
+
+- id: sts-exception-mapper-precedence
+  path: .claude/skills/sts-exception-mapper-precedence/SKILL.md
+  kind: skill
+  intent: "Which of STS's three JAX-RS exception mappers (AppExceptionMapper, NotFoundExceptionMapper, GenericExceptionMapper) actually handles a given thrown exception, based on its Java type?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [exception mapper, AppException, 500 Slack alarm, JAX-RS provider]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/errorhandling/**"]
+
+- id: sts-facebook-user-provisioning
+  path: .claude/skills/sts-facebook-user-provisioning/SKILL.md
+  kind: skill
+  intent: "How does third-party (Facebook/OAuth2) user provisioning via CommandCreateFBUser and createAndLogonUser differ from PIN provisioning in request format, UAS target path, and response parsing?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [Facebook login, create_user endpoint, CommandCreateFBUser, third-party provisioning]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/user/**"]
+
+- id: sts-hazelcast-partition-wide-iteration
+  path: .claude/skills/sts-hazelcast-partition-wide-iteration/SKILL.md
+  kind: skill
+  intent: "How does a periodic job over a Hazelcast IMap (entrySet()/keySet()) risk cluster-wide materialization into one member's heap, per the usertoken-cleanup OOM fix?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [hazelcast OOM, partition-wide iteration, entrySet, keySet, cluster-wide materialization]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/user/authentication/AuthenticatedUserTokenRepository.java"]
+
+- id: sts-health-zombie-hazelcast-and-alarm-throttling
+  path: .claude/skills/sts-health-zombie-hazelcast-and-alarm-throttling/SKILL.md
+  kind: skill
+  intent: "How does the zombie-Hazelcast liveness check in AsyncHealthService/HealthResource work, and how does GenericExceptionMapper throttle repeated identical Slack alarms?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [health check lying, zombie hazelcast, alarm throttle, Slack spam, liveness]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/health/**", "src/main/java/net/whydah/sts/errorhandling/GenericExceptionMapper.java"]
+
+- id: sts-hk2-grizzly-jersey-bootstrap
+  path: .claude/skills/sts-hk2-grizzly-jersey-bootstrap/SKILL.md
+  kind: skill
+  intent: "How does ServiceStarter wire Grizzly's HttpServer to Jersey, how does ServiceLocatorInitializationFilter capture the HK2 ServiceLocator, and when does a class become reachable via .register() vs package scan?"
+  scope: project
+  audience: [agent, developer]
+  triggers: ["server won't start", HK2 ServiceLocator, Grizzly, Jersey bootstrap, 404 resource]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/ServiceStarter.java", "src/main/java/net/whydah/sts/config/**", "src/main/java/net/whydah/sts/util/HK2ServiceLocator.java"]
+
+- id: sts-kcp-manifest-maintenance
+  path: .claude/skills/sts-kcp-manifest-maintenance/SKILL.md
+  kind: skill
+  intent: "How is knowledge.yaml / knowledge.yaml.sig maintained in this repo, what does the sign-kcp.yml workflow do on push to master, and which source packages have no unit entry yet?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [knowledge.yaml, kcp manifest, sign-kcp workflow, missing units, validated date]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Edit, Bash]
+    paths: ["knowledge.yaml", ".github/workflows/sign-kcp.yml"]
+
+- id: sts-logon-time-reporting-valuereporter
+  path: .claude/skills/sts-logon-time-reporting-valuereporter/SKILL.md
+  kind: skill
+  intent: "What are the two independent observability paths in STS (the USS LogonTimeReporter and the org.valuereporter.agent activity feed), and what are their config keys and failure modes?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [logon time, valuereporter, USS, activity feed, metrics wiring]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/user/**", "src/main/java/net/whydah/sts/util/LogonTimeReporter.java"]
+
+- id: sts-maven-release-plugin-cycle
+  path: .claude/skills/sts-maven-release-plugin-cycle/SKILL.md
+  kind: skill
+  intent: "What do the paired maven-release-plugin 'prepare release' / 'prepare for next development iteration' commits actually change in pom.xml, and why is the on-disk <scm><tag> untrustworthy?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [maven-release-plugin, pom.xml version, scm tag, release commit pair]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Bash]
+    paths: ["pom.xml"]
+
+- id: sts-maven-shade-appassembler-packaging
+  path: .claude/skills/sts-maven-shade-appassembler-packaging/SKILL.md
+  kind: skill
+  intent: "How do maven-shade-plugin's per-artifact filters strip bundled SLF4J classes before the resource transformers run, and how does appassembler-maven-plugin generate the Windows service (JSW) wrapper?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [shaded jar, SLF4J duplicate classes, appassembler, JSW wrapper, shade filter]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Edit]
+    paths: ["pom.xml"]
+
+- id: sts-pin-login-active-pin-repository
+  path: .claude/skills/sts-pin-login-active-pin-repository/SKILL.md
+  kind: skill
+  intent: "How does the PIN-based login state machine in ActivePinRepository issue, store, pad, consume, and alarm on abuse of a PIN, and how does UserAuthenticatorImpl wire it in?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [PIN login, SMS PIN, ActivePinRepository, "PIN won't expire", invalid-pin alarm]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/user/authentication/ActivePinRepository.java", "src/main/java/net/whydah/sts/user/authentication/UserAuthenticatorImpl.java"]
+
+- id: sts-prod-deploy-apache-proxy-topology
+  path: .claude/skills/sts-prod-deploy-apache-proxy-topology/SKILL.md
+  kind: skill
+  intent: "How does a standalone STS instance bind its port/context path, what do the scripts/ install-and-start scripts actually do, and where does STS sit in the Whydah stack's fixed multi-port layout behind Apache?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [prod deploy, apache reverse proxy, port 9998, scripts install, whydah stack topology]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Bash]
+    paths: ["scripts/**", "src/main/java/net/whydah/sts/ServiceStarter.java"]
+
+- id: sts-renovate-dependency-automation
+  path: .claude/skills/sts-renovate-dependency-automation/SKILL.md
+  kind: skill
+  intent: "What does renovate.json actually scope for this repo, and what must be verified by hand before merging an automated dependency-bump PR, especially a Whydah-Admin-SDK bump?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [renovate PR, dependency bump, admin-sdk bump, typelib regression]
+  load_eligible: true
+  action_scope:
+    tools: [Read]
+    paths: ["renovate.json", "pom.xml"]
+
+- id: sts-sentinel-auto-fix-bot-commits
+  path: .claude/skills/sts-sentinel-auto-fix-bot-commits/SKILL.md
+  kind: skill
+  intent: "What does a 'fix(sentinel): ... [auto]' commit or CHANGELOG 'Sentinel auto-fix' entry actually record, and how do you confirm whether that automated incident-triggered patch is still live or needs reverting?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [sentinel auto-fix, bot commit, CHANGELOG entry, incident patch revert]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Bash]
+    paths: ["CHANGELOG.md"]
+
+- id: sts-sms-delivery-report-webhook
+  path: .claude/skills/sts-sms-delivery-report-webhook/SKILL.md
+  kind: skill
+  intent: "How does the inbound Target365 SMS delivery-report (DLR) webhook (Target365DLRResource/Target365DLRHandler/LoggingDLRHandler and SMSDeliveryMonitor) track and alarm on PIN SMS delivery failures?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [SMS delivery report, DLR webhook, Target365, SMSDeliveryMonitor, PIN not arriving]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/smsgw/**"]
+
+- id: sts-sms-pin-delivery-gateway
+  path: .claude/skills/sts-sms-pin-delivery-gateway/SKILL.md
+  kind: skill
+  intent: "How does the outbound SMS send path in net.whydah.sts.smsgw switch between Puzzel and Target365 providers, and how does the Target365 DLR webhook feed SMSDeliveryMonitor?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [SMS gateway, Puzzel, Target365, PIN SMS sending, provider switching]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/smsgw/**"]
+
+- id: sts-static-testpage-freemarker
+  path: .claude/skills/sts-static-testpage-freemarker/SKILL.md
+  kind: skill
+  intent: "How does the file/templating subsystem (StaticFilesResource, FreemarkerProcessor) serve the built-in manual test UI, and under what config is 'testpage' actually reachable?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [testpage, freemarker template, StaticFilesResource, /files/js, /files/css]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Edit]
+    paths: ["src/main/java/net/whydah/sts/file/**", "src/main/resources/webfiles/**"]
+
+- id: sts-systemtestbase-integration-harness
+  path: .claude/skills/sts-systemtestbase-integration-harness/SKILL.md
+  kind: skill
+  intent: "Why does SystemTestBaseConfig live under the legacy 'sso' package instead of this repo's 'sts' root, and why doesn't flipping its systemTest flag alone enable the live-network tests?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [SystemTestBaseConfig, system test, "integration test won't run", legacy sso package]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/test/**"]
+
+- id: sts-threat-resource
+  path: .claude/skills/sts-threat-resource/SKILL.md
+  kind: skill
+  intent: "How does ThreatResource ingest threat signals, what is the HIGH-severity-only alarm gate, and what is the static-field race between concurrent signal posts?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [threat signal, DEFCON, POST /threat/signal, alarm gate, race condition]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/threat/**"]
+
+- id: sts-uas-command-pattern
+  path: .claude/skills/sts-uas-command-pattern/SKILL.md
+  kind: skill
+  intent: "How does the Command* Hystrix-wrapped HTTP-call pattern STS uses to talk outbound to UAS/UIB work, including its timeout/retry/fallback mechanics?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [Command pattern, Hystrix, UAS call, UIB call, outbound HTTP timeout]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep]
+    paths: ["src/main/java/net/whydah/sts/**/commands/**"]
+
+- id: sts-wiremock-outbound-call-test-pattern
+  path: .claude/skills/sts-wiremock-outbound-call-test-pattern/SKILL.md
+  kind: skill
+  intent: "How is WireMock used to stub UAS/UIB HTTP responses so a Command/Client class's outbound call can be unit-tested without a live backend?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [WireMock, stub UAS response, Command class test, unit test outbound call]
+  load_eligible: true
+  action_scope:
+    tools: [Read, Grep, Write, Edit]
+    paths: ["src/test/**"]
+
 relationships:
 - from: user-authentication
   to: token-service
