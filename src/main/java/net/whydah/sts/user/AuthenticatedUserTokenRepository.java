@@ -36,7 +36,6 @@ import net.whydah.sso.ddd.model.user.LastSeen;
 import net.whydah.sso.ddd.model.user.UserTokenId;
 import net.whydah.sso.user.mappers.UserTokenMapper;
 import net.whydah.sso.user.types.UserToken;
-import net.whydah.sts.ServiceStarter;
 import net.whydah.sts.application.AuthenticatedApplicationTokenRepository;
 import net.whydah.sts.config.AppConfig;
 import net.whydah.sts.threat.ThreatResource;
@@ -397,10 +396,6 @@ public class AuthenticatedUserTokenRepository {
 			lastSeenMap.put(userToken.getEmail(), new Date());
 
 		}
-		if (ServiceStarter.getPublicKeyPair() != null) {
-			String encryptedSignature = userToken.getEncryptedSignature(ServiceStarter.getPublicKeyPair());
-		}
-
 		activeusertokensmap.put(userToken.getUserTokenId(), userToken);
 		logonReporter.update(userToken);
 		log.info("Added userToken with id {}", userToken.getUserTokenId());
