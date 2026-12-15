@@ -82,6 +82,21 @@
         </developer>
     </developers>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- Keep every Jackson module on one version. slack-notification-library 1.0.27 brings
+                 jackson-databind 2.23 while jackson-annotations stayed 2.20, and databind 2.23 needs
+                 annotations 2.23 (JsonSerializeAs): STS failed at startup with ClassNotFoundException. -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>2.23.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>net.whydah.sso</groupId>
