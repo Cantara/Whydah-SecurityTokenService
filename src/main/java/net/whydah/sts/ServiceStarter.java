@@ -2,9 +2,6 @@ package net.whydah.sts;
 
 import java.io.IOException;
 import java.net.URI;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.SecureRandom;
 import java.util.logging.Level;
 import java.util.logging.LogManager;
 
@@ -47,7 +44,6 @@ public class ServiceStarter {
     private static final String SERVICE_NAME = "STS";
     public static final String IMPLEMENTATION_VERSION = ServiceStarter.class.getPackage().getImplementationVersion();
 
-    private static KeyPair publicKeyPair;
     //private AppLifecycleNotifier lifecycleNotifier;
 
     public static void main(String[] args) {
@@ -57,7 +53,6 @@ public class ServiceStarter {
         SLF4JBridgeHandler.install();
         LogManager.getLogManager().getLogger("").setLevel(Level.INFO);
         
-        setupPublicKey();
         
         ServiceStarter serviceStarter = new ServiceStarter();
         
@@ -95,20 +90,6 @@ public class ServiceStarter {
         } catch (InterruptedException ie) {
             log.error("Running server interrupted", ie);
             Thread.currentThread().interrupt();
-        }
-    }
-
-    private static void setupPublicKey() {
-        try {
-            if (publicKeyPair == null) {
-                KeyPairGenerator keyGen = KeyPairGenerator.getInstance("DSA", "SUN");
-                SecureRandom random = SecureRandom.getInstance("SHA1PRNG", "SUN");
-                keyGen.initialize(1024, random);
-                KeyPair pair = keyGen.generateKeyPair();
-                publicKeyPair = pair;
-            }
-        } catch (Exception e) {
-            log.error("Unable to create pgp security", e);
         }
     }
 
@@ -218,10 +199,6 @@ public class ServiceStarter {
 
     public int getPort() {
         return webappPort;
-    }
-
-    public static KeyPair getPublicKeyPair() {
-        return publicKeyPair;
     }
 
     public void stop() {
